@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results · egolearn</title>
+<meta name="description" content="Published benchmark results and aggregate score definitions for egolearn.">
+<link rel="icon" href="../media/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<script>
+  try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="wrap site-header">
+  <a class="brand" href="../">
+    <img class="logo-light" src="../media/icon-light.svg" alt="">
+    <img class="logo-dark" src="../media/icon-dark.svg" alt="">
+    <span>egolearn</span>
+  </a>
+  <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+    <svg class="ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 5h21M1.5 12h21M1.5 19h21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+  </button>
+  <nav class="nav" id="site-nav" aria-label="Site">
+    <a href="../docs/">docs</a>
+    <a href="../#datasets">datasets</a>
+    <a href="../#benchmarks">results</a>
+    <a href="../people/">people</a>
+    <a href="https://github.com/egolearn/egolearn">github</a>
+    <button type="button" class="theme" id="theme" aria-label="Toggle dark theme">
+      <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="page-intro"><h1>Benchmark results</h1><p>Published evaluations for models trained on first-person video, with reference models for comparison.</p></div>
+  <section class="block" aria-labelledby="all-results">
+    <h2 class="sec" id="all-results">all benchmarks</h2>
+    <p id="benchmark-note" class="note">Accuracy (%), mean ± sample standard deviation over training seeds. A single checkpoint has no standard deviation.</p>
+    <p class="note">Models use different architectures, input resolutions and probe settings. BabyCL and CVCL (Offline) use stratified 80/20 Labeled-S linear-probe splits, with different feature layers; some other models use a fixed split. These are summaries of published evaluations, not a controlled ranking.</p>
+    <p id="benchmark-status" class="note" role="status">Loading published results…</p>
+    <div id="benchmark-table" class="benchmark-tables" data-results-repo="egolearn/egolearn-results"></div>
+    <noscript><p class="note">Enable JavaScript to load the table, or <a href="https://huggingface.co/datasets/egolearn/egolearn-results">browse the published results</a>.</p></noscript>
+  </section>
+  <section class="block score-definitions" id="scores" aria-labelledby="score-heading">
+    <h2 class="sec" id="score-heading">score definitions</h2>
+    <p>The <a href="../#benchmarks">landing-page charts</a> show two aggregate scores and shape bias. Each aggregate score is an arithmetic mean of three benchmark accuracies, expressed as a percentage. Each benchmark has equal weight, regardless of its number of examples.</p>
+    <h3>Word learning</h3>
+    <p>Average four-choice image–word matching accuracy on Labeled-S, BabyView and Konkle. Each test asks the model to select one of four pictures for a word. Chance performance is 25%.</p>
+    <h3>Visual representation</h3>
+    <p>Average top-1 linear-probe accuracy on Labeled-S, BabyView and ImageNet. A classifier learns to read categories from frozen visual features. This is full ImageNet, not mini-ImageNet. The tests have different category counts and chance levels; the score is not chance-normalized.</p>
+    <h3>Shape bias</h3>
+    <p>Shape bias measures how often a model chooses by shape when shape and texture disagree. The chart shows the published mean across training seeds, with a line at 50% for no preference. Higher values indicate more shape-based choices, like children. Shape bias is separate from both accuracy scores.</p>
+    <h3>Aggregation and missing results</h3>
+    <p>For each benchmark, the published feed first averages across the expected training seeds. The chart then averages those three benchmark means. A score requires complete results for all three benchmarks, each using one consistent protocol across seeds. Partial or incompatible results produce no bar.</p>
+    <p>Word-learning scores do not apply to visual-only models. VTWT and Baby Winoground remain separate in the full table because they measure different abilities. New benchmarks do not automatically change the score definitions.</p>
+    <p>The aggregate charts omit error bars because an aggregate standard deviation requires paired per-seed results, which the summary feed does not provide. Averaging the individual standard deviations would not give that uncertainty. The shape-bias chart also omits error bars; its per-benchmark standard deviation is available in the full table.</p>
+    <h3>Training settings and sources</h3>
+    <p>Continual models learn in time order. IID models train on shuffled data. Offline models can revisit the full training set. Training budgets, architectures and evaluation protocols can differ, so compare the underlying tests as well as the summaries.</p>
+    <p>On SAYCam-S and BabyView, BabyCL (Offline) uses the same loss terms and number of training updates as BabyCL (Streaming). CVCL (Offline) uses an image–text loss and selects its checkpoint using held-out validation loss. Its training budget differs from BabyCL’s. Both references use three training seeds. On BabyView, all three CVCL seeds select the checkpoint from epoch 1; on SAYCam-S, they select epochs 71, 86 and 75.</p>
+    <p>The references’ Labeled-S linear probes use 2,048-dimensional encoder features; BabyCL (Streaming) uses its 512-dimensional projection. The references’ Konkle evaluations use a different trial implementation. CVCL (Offline) uses CLIP image normalization, while BabyCL (Offline) uses ImageNet normalization. These differences can affect the aggregate scores.</p>
+    <p>Scores refresh from the <a href="https://huggingface.co/datasets/egolearn/egolearn-results">published results repository</a>. See the <a href="../docs/evaluation/">evaluation guide</a> for benchmark protocols.</p>
+  </section>
+</div>
+</main>
+
+<footer class="lab"><div class="wrap"><div class="foot"><div class="attribution"><img class="logo-light" src="../media/icon-light.svg" alt=""><img class="logo-dark" src="../media/icon-dark.svg" alt=""><span>egolearn · mit license</span></div><div class="links"><a href="https://github.com/egolearn/egolearn" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.290 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.420-3.58-8-8-8"/></svg></a><a class="lab-link" href="../docs/credits/">image credits</a><a class="lab-link" href="https://agenticlearning.ai/">agentic learning ai lab</a></div></div></div></footer>
+
+<script type="module" src="../benchmarks.mjs"></script>
+<script src="../site.js" defer></script>
+</body>
+</html>

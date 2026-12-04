@@ -52,8 +52,8 @@ test("mixed schema feeds separate modalities and render unknown-seed references"
     assert.equal(container.querySelectorAll("table").length, 2);
     assert.equal(multimodal.querySelectorAll("thead th").length, 3);
     assert.equal(visual.querySelectorAll("thead th").length, 2);
-    assert.equal(multimodal.querySelector(".meth").textContent, "Toy");
-    assert.equal(visual.querySelector(".meth").textContent, reference.condition.label);
+    assert.equal(multimodal.querySelector(".meth").textContent, "Toy (Offline)");
+    assert.equal(visual.querySelector(".meth").textContent, `${reference.condition.label} (Offline)`);
     assert.doesNotMatch(container.textContent, /N\/A/);
     const cells = [...container.querySelectorAll("td")];
     assert.ok(cells.some(cell => cell.title.includes("112 px")));
@@ -178,7 +178,7 @@ test("dataset tables group rows and keep scores aligned with reordered columns",
         const source = data.rows.find(source => source.id === row.dataset.resultId);
         assert.equal(section.querySelector("h3").textContent,
           source.condition.dataset === "ImageNet" ? "Others" : `trained on ${source.condition.dataset}`);
-        assert.equal(row.querySelector(".meth").textContent, source.condition.label);
+        assert.equal(row.querySelector(".meth").textContent, `${source.condition.label} (Offline)`);
         assert.equal(table.querySelector("caption").textContent, isVisual ? "visual-only models" : "multimodal models");
         for (const id of table.getAttribute("aria-labelledby").split(" ")) {
           assert.ok(document.getElementById(id));
@@ -203,7 +203,7 @@ test("dataset tables group rows and keep scores aligned with reordered columns",
   }
 });
 
-test("every published multimodal result appears under its published label", () => {
+test("every published multimodal result retains its model details in the method label", () => {
   const {table: data} = JSON.parse(readFileSync(new URL("../fixtures/publication-v2.json", import.meta.url), "utf8"));
   const current = data.rows.find(row => row.id === "toy");
   current.id = current.condition.id = "babycl-supcon-babyview";
@@ -221,7 +221,7 @@ test("every published multimodal result appears under its published label", () =
     renderTable(data, container);
     const rows = [...container.querySelectorAll('table[data-modality="multimodal"] tbody tr')];
     assert.deepEqual(rows.map(row => [row.dataset.resultId, row.querySelector(".meth").textContent]),
-      [[second.id, second.condition.label], [current.id, current.condition.label]]);
+      [[second.id, `${second.condition.label} (Offline)`], [current.id, "BabyCL (Offline)"]]);
     assert.equal(container.querySelector('table[data-modality="visual-only"] tbody tr').dataset.resultId, visual.id);
   } finally {
     delete globalThis.document;
@@ -296,10 +296,12 @@ test("a newly published row is available on the next fetch without rebuilding", 
   assert.equal((await fetchBenchmarks("test/results", fetcher)).rows.length, 2);
 });
 
-test("the landing page contains the dynamic table and no hand-entered result row", () => {
+test("the landing page uses charts and the results page retains the detailed table", () => {
   const html = readFileSync(new URL("../../landing/index.html", import.meta.url), "utf8");
-  assert.match(html, /id="benchmark-table"[^>]*data-results-repo="egolearn\/egolearn-results"/);
-  assert.match(html, /src="benchmarks.mjs"/);
+  assert.match(html, /id="benchmark-charts"[^>]*data-results-repo="egolearn\/egolearn-results"/);
+  const details = readFileSync(new URL("../../landing/results/index.html", import.meta.url), "utf8");
+  assert.match(details, /id="benchmark-table"/);
+  assert.match(html, /src="scores.mjs"/);
   assert.doesNotMatch(html, /43\.3<span/);
 });
 

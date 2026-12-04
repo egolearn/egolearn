@@ -7,6 +7,20 @@ patch releases for fixes during 0.x development.
 
 ## [Unreleased]
 
+### Changed
+
+- The landing charts group and sort models by training regime, distinguish references and show shape bias separately.
+
+- The landing page shows aggregate benchmark charts, a shorter evaluation example, detailed results and a People page.
+- The landing page hides empty word-learning charts, standardizes method labels and lists twelve contributors without headshots.
+- Offline CVCL and IID BabyCL reference results include three seeds on SAYCam-S and BabyView.
+
+### Fixed
+
+- The Results page removes an inaccurate sentence about dashes in the detailed benchmark tables.
+
+- The landing page's cartoon baby has five digits on each open hand across eight corrected illustrations.
+
 ## [0.1.0] - 2026-11-24
 
 First public release.
