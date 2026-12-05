@@ -49,9 +49,10 @@ printf 'User-agent: *\nAllow: /\n' > dist/robots.txt
 build/docs-venv/bin/python - <<'EOF'
 from pathlib import Path
 
-page = Path("dist/index.html")
 noindex = '<meta name="robots" content="noindex, nofollow">'
-html = page.read_text()
-if noindex not in html:
-    page.write_text(html.replace("<head>", f"<head>\n    {noindex}", 1))
+for source in Path("landing").rglob("*.html"):
+    page = Path("dist") / source.relative_to("landing")
+    html = page.read_text()
+    if noindex not in html:
+        page.write_text(html.replace("<head>", f"<head>\n    {noindex}", 1))
 EOF

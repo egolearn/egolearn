@@ -23,6 +23,9 @@ def site(tmp_path):
     landing.mkdir()
     (landing / "index.html").write_text("<html><head></head><body>Landing</body></html>")
     (landing / "asset.svg").write_text("<svg/>")
+    for name in ("people", "results"):
+        (landing / name).mkdir()
+        (landing / name / "index.html").write_text("<html><head></head><body>Page</body></html>")
     # Keep installer/rendering work out of this shell-wrapper test. Real MkDocs
     # rendering and strict link validation run in the docs CI job.
     binaries = tmp_path / "build/docs-venv/bin"
@@ -88,6 +91,10 @@ def test_site_assembly_and_staging(site, settings, staging):
     assert result.returncode == 0, result.stdout + result.stderr
     output = site / "dist"
     assert ('content="noindex, nofollow"' in (output / "index.html").read_text()) is staging
+    for name in ("people", "results"):
+        assert (
+            'content="noindex, nofollow"' in (output / name / "index.html").read_text()
+        ) is staging
     assert (output / "docs/index.html").read_text() == str(staging).lower()
     assert (output / "robots.txt").exists() is staging
     if staging:

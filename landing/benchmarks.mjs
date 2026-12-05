@@ -106,6 +106,25 @@ export function formatMetric(cell, column) {
     sd: cell.sd === null ? "" : `±${(cell.sd * factor).toFixed(1)}`};
 }
 
+export function trainingRegime(row) {
+  const regime = row.condition.regime.toLowerCase();
+  if (["continual", "streaming"].includes(regime)) return "Streaming";
+  if (["offline", "iid"].includes(regime)) return "Offline";
+  if (regime === "supervised reference") return "Reference";
+  return null;
+}
+
+export function methodName(row) {
+  return row.condition.label
+    .replace(/^(?:offline|iid|continual|streaming)\s+/i, "")
+    .replace(/\s*\((?:offline|iid|continual|streaming)\)$/i, "");
+}
+
+export function methodLabel(row) {
+  const regime = trainingRegime(row);
+  return regime === null ? row.condition.label : `${methodName(row)} (${regime})`;
+}
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -132,8 +151,8 @@ function modelTable(rows, columns, title) {
     const tr = element("tr");
     tr.dataset.resultId = row.id;
     const method = element("td");
-    method.append(element("span", row.condition.label, "meth"));
-    method.append(element("span", `${row.condition.regime} · ${row.condition.architecture}`, "kind"));
+    method.append(element("span", methodLabel(row), "meth"));
+    method.append(element("span", row.condition.architecture, "kind"));
     const reference = row.expected_seeds[0] === null;
     tr.append(method);
     for (const column of columns) {
@@ -240,7 +259,7 @@ export async function fetchBenchmarks(repository, fetcher = fetch) {
 }
 
 export function startBenchmarks({container, status, repository = container.dataset.resultsRepo,
-  fetcher = fetch, interval = 60000}) {
+  fetcher = fetch, interval = 60000, renderer = renderTable}) {
   let busy = false;
   let lastUpdated = null;
   let lastData = null;
@@ -251,7 +270,7 @@ export function startBenchmarks({container, status, repository = container.datas
       const data = await fetchBenchmarks(repository, fetcher);
       const serialized = JSON.stringify(data);
       if (serialized !== lastData) {
-        renderTable(data, container);
+        renderer(data, container);
         lastData = serialized;
         lastUpdated = new Date(data.updated_at).toLocaleString();
       }
