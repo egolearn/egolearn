@@ -82,11 +82,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Scan the full history, not just the PR diff — history goes public at release.
+          # Keep every ancestor of the checked-out commit, including both PR merge parents.
           fetch-depth: 0
       # Pinned CLI binary instead of gitleaks/gitleaks-action: the action requires a
       # paid GITLEAKS_LICENSE for organization repos; the CLI is free (MIT).
       - name: Run gitleaks over full history
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks git --no-banner --redact --exit-code 1 .
+          # Gitleaks defaults to --all, which also scans unrelated fetched branches.
+          ./gitleaks git --no-banner --redact --exit-code 1 --log-opts="--full-history HEAD" .
